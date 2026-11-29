@@ -3,6 +3,22 @@ from openvino import Core
 import time
 
 core=Core()
+class localLLM:
+    def __init__(self,device:str):
+        self.device=device
+        self.model="C:/OpenVINO-LLM/llama3.2-1b-q8_0.gguf"
+        st=time.perf_counter()
+        self.pipe=genai.LLMPipeline(self.model,self.device)
+        self.config=genai.GenerationConfig()
+        self.config.max_new_tokens=100
+        print("model loaded in: ",st-time.perf_counter())
+    def prompt(self,query):
+        st=time.perf_counter()
+        res=self.pipe.generate(query,self.config,stream=True)
+        print(res,end="",flush=True)
+        print("\n Response in: ",st-time.perf_counter())
+        return res
+
 prompt="Explain vision transformers in simple words"
 model="C:/OpenVINO-LLM/llama3.2-1b-q8_0.gguf"
 def infer_device(device):
@@ -23,10 +39,11 @@ def infer_device(device):
         print(f"inference Time: {round(elapsed,2)}")
     except Exception as e:
         print(f"Error Occured while loading and inferencing: {str(e)}")
-test_device="CPU"
-infer_device(test_device)
 test_device="GPU"
-infer_device(test_device)
+if __name__=="__main__":
+    obj=localLLM(test_device)
+    obj.prompt("how are you?")
+
 
 
 
