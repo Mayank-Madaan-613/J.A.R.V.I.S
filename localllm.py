@@ -1,6 +1,7 @@
 import openvino_genai as genai
 from openvino import Core
 import time
+import re
 
 core=Core()
 class localLLM:
@@ -14,9 +15,10 @@ class localLLM:
         print("model loaded in: ",st-time.perf_counter())
     def prompt(self,query):
         st=time.perf_counter()
-        res=self.pipe.generate(query,self.config,stream=True)
+        res=self.pipe.generate(query+"(keep it short)",self.config,stream=True)
         print(res,end="",flush=True)
         print("\n Response in: ",st-time.perf_counter())
+        res=re.sub("\*","",res)
         return res
 
 prompt="Explain vision transformers in simple words"
