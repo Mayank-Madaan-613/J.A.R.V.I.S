@@ -17,6 +17,7 @@ from messaging import What_message
 import asyncio 
 import numpy as np
 import threading
+from localllm import localLLM
 import pyaudio
 import listener as ls
 import calculate as clc
@@ -34,9 +35,10 @@ class Main:
         print("initializing")
         self.browser=Browser()
         self.LLM=gemini()
-        self.ai_result=gemini()
+        # self.ai_result=gemini()
         self.predict=Predict()
         self.time=Clock()
+        self.ai_result=localLLM("GPU")
         self.ges_obj=gesture()
         self.app_open=app_open()
         self.what_msg=What_message()
@@ -75,7 +77,7 @@ class Main:
                 res=self.time.time_rn()
                 speaker.speak("the current time is "+res)
             case "llm": 
-                res=self.LLM.request(inp)
+                res=self.ai_result.prompt(inp)
                 speaker.speak(res)
             case _ :
                 speaker.speak("ohh! sorry this feature is unavailable at the moment")
@@ -83,6 +85,6 @@ class Main:
 
 obj=Main()
 while True:
-     command=ls.get_user_speech()
-     obj.executor(command)
+    command=ls.get_user_speech()
+    obj.executor(command)
 
